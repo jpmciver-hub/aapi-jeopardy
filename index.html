@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AAPI Heritage Month Jeopardy</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700;900&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --gold: #D4A843;
+            --deep-red: #B22234;
+            --navy: #1a1a3e;
+            --dark-bg: #0d0d2b;
+            --board-blue: #1a237e;
+            --tile-blue: #283593;
+            --tile-hover: #3949ab;
+            --white: #ffffff;
+            --soft-white: #f0f0f5;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--dark-bg);
+            color: var(--white);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ───── Setup Screen ───── */
+        #setup-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .setup-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--deep-red), #e74c3c);
+            padding: 0.4rem 1.2rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+        }
+
+        .setup-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 4.5rem;
+            letter-spacing: 4px;
+            background: linear-gradient(135deg, var(--gold), #f5d78e, var(--gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.1;
+        }
+
+        .setup-subtitle {
+            font-size: 1.1rem;
+            color: #aaa;
+            margin-top: 0.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .setup-card {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 2rem;
+            width: 100%;
+            max-width: 500px;
+            backdrop-filter: blur(10px);
+        }
+
+        .setup-card h3 {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--gold);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .team-count-selector {
+            display: flex;
+            gap: 0.75rem;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .team-count-btn {
+            width: 56px;
+            height: 56px;
+            border-radius: 12px;
+            border: 2px solid rgba(255,255,255,0.15);
+            background: rgba(255,255,255,0.05);
+            color: var(--white);
+            font-size: 1.5rem;
+            font-weight: 900;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .team-count-btn:hover { border-color: var(--gold); background: rgba(212,168,67,0.15); }
+        .team-count-btn.active { border-color: var(--gold); background: rgba(212,168,67,0.25); color: var(--gold); }
+
+        .team-names-section { margin-top: 1rem; }
+
+        .team-name-row {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .team-color-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .team-name-input {
+            flex: 1;
+            padding: 0.6rem 1rem;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.15);
+            background: rgba(255,255,255,0.08);
+            color: var(--white);
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .team-name-input:focus { border-color: var(--gold); }
+        .team-name-input::placeholder { color: rgba(255,255,255,0.3); }
+
+        .start-btn {
+            margin-top: 2rem;
+            padding: 1rem 3rem;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--gold), #e6be5a);
+            color: #1a1a2e;
+            font-size: 1.2rem;
+            font-weight: 900;
+            font-family: 'Inter', sans-serif;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(212,168,67,0.4);
+        }
+
+        /* ───── Game Screen ───── */
+        #game-screen { display: none; flex-direction: column; height: 100vh; overflow: hidden; }
+
+        .game-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.6rem 1.5rem;
+            background: rgba(0,0,0,0.3);
+            border-bottom: 2px solid var(--gold);
+            flex-shrink: 0;
+        }
+
+        .game-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.8rem;
+            letter-spacing: 3px;
+            color: var(--gold);
+        }
+
+        .header-badge {
+            font-size: 0.7rem;
+            background: var(--deep-red);
+            padding: 0.25rem 0.6rem;
+            border-radius: 10px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .restart-btn {
+            padding: 0.35rem 0.9rem;
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 8px;
+            background: rgba(255,255,255,0.06);
+            color: #ccc;
+            font-size: 0.75rem;
+            font-weight: 700;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.2s;
+        }
+
+        .restart-btn:hover {
+            border-color: var(--deep-red);
+            color: #ff6b6b;
+            background: rgba(178,34,52,0.15);
+        }
+
+        /* Scoreboard */
+        .scoreboard {
+            display: flex;
+            gap: 0.75rem;
+            padding: 0.6rem 1.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            flex-shrink: 0;
+        }
+
+        .score-card {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 0.6rem 1.2rem;
+            min-width: 160px;
+            transition: all 0.3s;
+        }
+
+        .score-card.active-team {
+            border-color: var(--gold);
+            background: rgba(212,168,67,0.1);
+            box-shadow: 0 0 15px rgba(212,168,67,0.2);
+        }
+
+        .score-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .score-name {
+            font-weight: 700;
+            font-size: 0.9rem;
+            flex: 1;
+        }
+
+        .score-value {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.5rem;
+            color: var(--gold);
+        }
+
+        /* Board */
+        .board-container {
+            flex: 1;
+            display: flex;
+            align-items: stretch;
+            justify-content: center;
+            padding: 0.75rem 1.5rem 1rem;
+            min-height: 0;
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            grid-template-rows: auto repeat(5, 1fr);
+            gap: clamp(3px, 0.4vw, 8px);
+            width: 100%;
+            background: var(--board-blue);
+            border-radius: 12px;
+            padding: clamp(4px, 0.4vw, 8px);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+        }
+
+        .cat-header {
+            background: var(--navy);
+            padding: clamp(0.5rem, 1.2vh, 1.2rem) 0.5rem;
+            text-align: center;
+            font-weight: 900;
+            font-size: clamp(0.7rem, 1.1vw, 1.1rem);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--gold);
+            border-radius: 6px;
+            line-height: 1.3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .tile {
+            background: var(--tile-blue);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(1.5rem, 3vw, 3.5rem);
+            color: var(--gold);
+            position: relative;
+            user-select: none;
+        }
+
+        .tile:hover { background: var(--tile-hover); transform: scale(1.03); }
+
+        .tile.used {
+            background: rgba(26,35,126,0.3);
+            color: rgba(212,168,67,0.15);
+            cursor: default;
+            pointer-events: none;
+        }
+
+        /* ───── Question Modal ───── */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.85);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .modal-overlay.open { display: flex; }
+
+        .modal {
+            background: linear-gradient(145deg, #1e1e4a, #151538);
+            border: 2px solid var(--gold);
+            border-radius: 20px;
+            padding: 3rem;
+            max-width: 700px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+            animation: modalIn 0.3s ease;
+        }
+
+        @keyframes modalIn {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-category {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--gold);
+            margin-bottom: 0.25rem;
+        }
+
+        .modal-points {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2.5rem;
+            color: var(--gold);
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-flag {
+            margin-bottom: 1.25rem;
+            display: none;
+        }
+
+        .modal-flag.show { display: block; }
+
+        .modal-flag img {
+            width: 180px;
+            height: auto;
+            border-radius: 6px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+            border: 2px solid rgba(255,255,255,0.15);
+        }
+
+        .modal-question {
+            font-size: 1.35rem;
+            line-height: 1.6;
+            font-weight: 600;
+            color: var(--soft-white);
+            margin-bottom: 2rem;
+        }
+
+        .timer-bar-container {
+            width: 100%;
+            height: 8px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 4px;
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .timer-bar {
+            height: 100%;
+            width: 100%;
+            border-radius: 4px;
+            background: linear-gradient(90deg, #2ecc71, #f1c40f, #e74c3c);
+            transition: width 1s linear;
+        }
+
+        .timer-bar.urgent { animation: pulse-bar 0.5s ease infinite; }
+
+        @keyframes pulse-bar {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .timer-text {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.6rem;
+            margin-bottom: 0.5rem;
+            color: #2ecc71;
+            transition: color 0.3s;
+        }
+
+        .timer-text.warning { color: #f1c40f; }
+        .timer-text.danger { color: #e74c3c; }
+
+        .timer-expired-msg {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #e74c3c;
+            margin-bottom: 1rem;
+            animation: fadeUp 0.3s ease;
+        }
+
+        .modal-answer {
+            display: none;
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: #4FC3F7;
+            margin-bottom: 2rem;
+            padding: 1rem;
+            background: rgba(79,195,247,0.08);
+            border-radius: 12px;
+            border: 1px solid rgba(79,195,247,0.2);
+        }
+
+        .modal-answer.show { display: block; animation: fadeUp 0.3s ease; }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 0.75rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.7rem 1.5rem;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn:hover { transform: translateY(-1px); }
+
+        .btn-reveal {
+            background: linear-gradient(135deg, var(--gold), #e6be5a);
+            color: #1a1a2e;
+        }
+
+        .btn-team {
+            color: white;
+            border: 2px solid rgba(255,255,255,0.2);
+            background: rgba(255,255,255,0.08);
+        }
+
+        .btn-team:hover { border-color: var(--gold); }
+
+        .btn-none {
+            background: rgba(255,255,255,0.06);
+            color: #999;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .btn-wrong {
+            background: rgba(178,34,52,0.3);
+            color: #ff6b6b;
+            border: 1px solid rgba(178,34,52,0.4);
+        }
+
+        /* ───── Final Screen ───── */
+        #final-screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .final-crown { font-size: 4rem; margin-bottom: 1rem; }
+
+        .final-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 3.5rem;
+            color: var(--gold);
+            letter-spacing: 3px;
+        }
+
+        .final-winner {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 1rem 0 2rem;
+            color: var(--soft-white);
+        }
+
+        .final-scores {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .final-score-card {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 1.5rem 2rem;
+            min-width: 150px;
+        }
+
+        .final-score-card.winner {
+            border-color: var(--gold);
+            background: rgba(212,168,67,0.1);
+            box-shadow: 0 0 25px rgba(212,168,67,0.2);
+        }
+
+        .final-rank {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #888;
+            margin-bottom: 0.25rem;
+        }
+
+        .final-team-name {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .final-team-score {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2.5rem;
+            color: var(--gold);
+        }
+
+        .play-again-btn {
+            padding: 1rem 2.5rem;
+            border: 2px solid var(--gold);
+            border-radius: 12px;
+            background: transparent;
+            color: var(--gold);
+            font-size: 1.1rem;
+            font-weight: 700;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .play-again-btn:hover {
+            background: rgba(212,168,67,0.15);
+        }
+
+        /* Buzzer controls */
+        .buzzer-section {
+            margin-top: 1.5rem;
+            padding-top: 1rem;
+        }
+
+        .buzzer-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #888;
+            margin-bottom: 0.75rem;
+        }
+
+        .team-award-btns {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .deduct-section {
+            margin-top: 0.75rem;
+            padding-top: 0.75rem;
+            border-top: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .deduct-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #666;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .game-header { padding: 0.6rem 1rem; }
+            .game-title { font-size: 1.4rem; }
+            .scoreboard { padding: 0.5rem 1rem; gap: 0.5rem; }
+            .score-card { min-width: 120px; padding: 0.4rem 0.8rem; }
+            .board-container { padding: 0.5rem 0.75rem 0.75rem; }
+        }
+
+        @media (max-width: 768px) {
+            .setup-title { font-size: 2.8rem; }
+            .game-header { padding: 0.5rem 0.75rem; }
+            .game-title { font-size: 1.2rem; letter-spacing: 1px; }
+            .scoreboard { padding: 0.4rem 0.5rem; gap: 0.4rem; }
+            .score-card { min-width: 0; padding: 0.3rem 0.6rem; font-size: 0.8rem; }
+            .score-name { font-size: 0.75rem; }
+            .score-value { font-size: 1.2rem; }
+            .board-container { padding: 0.4rem 0.5rem 0.5rem; }
+            .modal { padding: 2rem 1.5rem; }
+            .modal-question { font-size: 1.1rem; }
+        }
+
+        @media (max-width: 480px) {
+            .game-header { padding: 0.4rem 0.5rem; }
+            .game-title { font-size: 1rem; }
+            .header-badge { display: none; }
+            .scoreboard { flex-wrap: nowrap; padding: 0.3rem 0.4rem; }
+            .score-card { padding: 0.25rem 0.5rem; gap: 0.4rem; }
+            .score-dot { width: 8px; height: 8px; }
+            .score-name { font-size: 0.65rem; }
+            .score-value { font-size: 1rem; }
+            .board-container { padding: 0.25rem; }
+            .modal { padding: 1.5rem 1rem; }
+            .modal-question { font-size: 0.95rem; }
+            .modal-flag img { width: 120px; }
+        }
+
+        /* Score animation */
+        .score-pop {
+            animation: pop 0.4s ease;
+        }
+
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+            100% { transform: scale(1); }
+        }
+
+        /* Confetti canvas */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 200;
+        }
+    </style>
+</head>
+<body>
+    <!-- ═══════ SETUP SCREEN ═══════ -->
+    <div id="setup-screen">
+        <div class="setup-badge">May 2026</div>
+        <h1 class="setup-title">AAPI HERITAGE<br>JEOPARDY!</h1>
+        <p class="setup-subtitle">High School Trivia Edition</p>
+
+        <div class="setup-card">
+            <h3>How many teams?</h3>
+            <div class="team-count-selector">
+                <button class="team-count-btn" data-count="2">2</button>
+                <button class="team-count-btn active" data-count="3">3</button>
+                <button class="team-count-btn" data-count="4">4</button>
+            </div>
+
+            <div class="team-names-section" id="team-names-section"></div>
+
+        </div>
+
+        <button class="start-btn" id="start-btn">START GAME</button>
+    </div>
+
+    <!-- ═══════ GAME SCREEN ═══════ -->
+    <div id="game-screen">
+        <div class="game-header">
+            <div class="game-title">AAPI JEOPARDY!</div>
+            <div class="header-right">
+                <div class="header-badge">AAPI Heritage Month</div>
+                <button class="restart-btn" onclick="confirmRestart()">Restart</button>
+            </div>
+        </div>
+        <div class="scoreboard" id="scoreboard"></div>
+        <div class="board-container">
+            <div class="board" id="board"></div>
+        </div>
+    </div>
+
+    <!-- ═══════ QUESTION MODAL ═══════ -->
+    <div class="modal-overlay" id="modal-overlay">
+        <div class="modal">
+            <div class="modal-category" id="modal-cat"></div>
+            <div class="modal-points" id="modal-pts"></div>
+            <div class="modal-flag" id="modal-flag"></div>
+            <div class="modal-question" id="modal-q"></div>
+            <div class="timer-text" id="timer-text"></div>
+            <div class="timer-bar-container" id="timer-container">
+                <div class="timer-bar" id="timer-bar"></div>
+            </div>
+            <div class="modal-answer" id="modal-a"></div>
+            <div class="modal-actions" id="modal-actions"></div>
+        </div>
+    </div>
+
+    <!-- ═══════ FINAL SCREEN ═══════ -->
+    <div id="final-screen">
+        <div class="final-crown">&#127942;</div>
+        <h1 class="final-title">GAME OVER</h1>
+        <div class="final-winner" id="final-winner"></div>
+        <div class="final-scores" id="final-scores"></div>
+        <button class="play-again-btn" onclick="location.reload()">Play Again</button>
+    </div>
+
+    <canvas id="confetti-canvas"></canvas>
+
+    <script>
+    // ═══════════════════════════════════════════
+    //  QUESTION DATA
+    // ═══════════════════════════════════════════
+    const CATEGORIES = {
+        food: {
+            name: "Food",
+            questions: [
+                { points: 200, clue: "This Japanese dish consists of vinegared rice topped with raw fish or seafood, and is one of the most recognized foods worldwide.", answer: "What is sushi?" },
+                { points: 400, clue: "Pho, a fragrant soup made with rice noodles, fresh herbs, and slow-simmered broth, is the national dish of this Southeast Asian country.", answer: "What is Vietnam?" },
+                { points: 600, clue: "This Filipino dish of meat braised in vinegar, soy sauce, garlic, and bay leaves is often called the unofficial national dish of the Philippines.", answer: "What is adobo?" },
+                { points: 800, clue: "This spicy, tangy Korean side dish made from fermented napa cabbage and chili flakes is a staple at virtually every Korean meal.", answer: "What is kimchi?" },
+                { points: 1000, clue: "These steamed or fried dumplings filled with pork, shrimp, or vegetables are a centerpiece of Cantonese dim sum, and their name translates to 'little juicy bun' in Shanghainese.", answer: "What are xiao long bao (soup dumplings)?" }
+            ]
+        },
+        popculture: {
+            name: "Pop Culture",
+            questions: [
+                { points: 200, clue: "This 2018 romantic comedy starring Constance Wu and Henry Golding was the first major Hollywood studio film with a predominantly Asian cast in 25 years.", answer: "What is Crazy Rich Asians?" },
+                { points: 400, clue: "Simu Liu became the first Asian lead in a Marvel Cinematic Universe film, starring as this martial arts superhero in 2021.", answer: "Who is Shang-Chi?" },
+                { points: 600, clue: "This Korean survival drama became Netflix's most-watched series of all time in 2021, featuring contestants playing deadly children's games.", answer: "What is Squid Game?" },
+                { points: 800, clue: "This Pixar film follows Mei Lee, a 13-year-old Chinese-Canadian girl who transforms into a giant red panda whenever she feels strong emotions.", answer: "What is Turning Red?" },
+                { points: 1000, clue: "This Oscar-winning 2022 film starring Michelle Yeoh explores a woman jumping between parallel universes and was directed by Daniel Kwan and Daniel Scheinert.", answer: "What is Everything Everywhere All at Once?" }
+            ]
+        },
+        music: {
+            name: "Music",
+            questions: [
+                { points: 200, clue: "This K-pop group — with members like Jungkook, V, and RM — has a massive global fanbase called ARMY and performed at the United Nations.", answer: "Who is BTS?" },
+                { points: 400, clue: "Olivia Rodrigo, who is of Filipino descent, released this record-breaking debut album in 2021 featuring hits like 'drivers license' and 'good 4 u.'", answer: "What is SOUR?" },
+                { points: 600, clue: "BLACKPINK, one of the biggest girl groups in the world known for 'Pink Venom' and 'Shut Down,' hails from this country.", answer: "What is South Korea?" },
+                { points: 800, clue: "Bruno Mars, whose mother was Filipino, teamed up with Anderson .Paak to form this retro-soul duo that won four Grammys at the 2022 ceremony.", answer: "What is Silk Sonic?" },
+                { points: 1000, clue: "This Grammy-nominated artist of Japanese and Korean descent created the '88rising' collective and helped bring acts like Joji, NIKI, and Rich Brian to mainstream audiences.", answer: "Who is Sean Miyashiro?" }
+            ]
+        },
+        anime: {
+            name: "Anime",
+            questions: [
+                { points: 200, clue: "This long-running anime follows Monkey D. Luffy and his crew on a quest to find the legendary treasure and become King of the Pirates.", answer: "What is One Piece?" },
+                { points: 400, clue: "In this Oscar-winning Studio Ghibli film, a 10-year-old girl named Chihiro must work in a bathhouse for spirits to rescue her transformed parents.", answer: "What is Spirited Away?" },
+                { points: 600, clue: "Eren Jaeger battles giant humanoid creatures in this anime where the last of humanity lives behind three enormous walls.", answer: "What is Attack on Titan?" },
+                { points: 800, clue: "This legendary Japanese animation studio, co-founded by Hayao Miyazaki, produced beloved films like 'My Neighbor Totoro' and 'Princess Mononoke.'", answer: "What is Studio Ghibli?" },
+                { points: 1000, clue: "This 2016 anime film by Makoto Shinkai, about two teenagers who mysteriously swap bodies across time and distance, became the highest-grossing anime film at the time of its release.", answer: "What is Your Name (Kimi no Na wa)?" }
+            ]
+        },
+        geography: {
+            name: "Geography",
+            questions: [
+                { points: 200, clue: "This Southeast Asian island nation is made up of over 7,600 islands, with Manila as its capital city.", answer: "What is the Philippines?" },
+                { points: 400, clue: "This tiny, wealthy city-state at the southern tip of the Malay Peninsula is both a city and a country, known for its skyline and strict laws.", answer: "What is Singapore?" },
+                { points: 600, clue: "Mount Fuji, the tallest mountain in Japan at 12,388 feet, is located on this largest and most populated Japanese island.", answer: "What is Honshu?" },
+                { points: 800, clue: "This U.S. state was once an independent kingdom ruled by monarchs including King Kamehameha the Great and Queen Lili'uokalani, and is home to a vibrant AAPI community.", answer: "What is Hawaii?" },
+                { points: 1000, clue: "The Mekong River flows through six countries in Asia. Name the Southeast Asian country it passes through that was formerly known as Burma.", answer: "What is Myanmar?" }
+            ]
+        },
+        flags: {
+            name: "Flags",
+            questions: [
+                { points: 200, flagCode: "jp", clue: "This country's flag features a simple red circle on a white background, representing the 'Land of the Rising Sun.'", answer: "What is Japan?" },
+                { points: 400, flagCode: "in", clue: "This country's flag has three horizontal stripes — saffron, white, and green — with a navy blue 24-spoke wheel called the Ashoka Chakra in the center.", answer: "What is India?" },
+                { points: 600, flagCode: "kr", clue: "This country's flag features a red and blue yin-yang symbol called the 'taeguk' in the center, surrounded by four black trigrams on a white background.", answer: "What is South Korea?" },
+                { points: 800, flagCode: "bt", clue: "This small Himalayan kingdom's flag is divided diagonally with orange and saffron-yellow halves, featuring a white dragon holding jewels. It is one of the only national flags with a dragon.", answer: "What is Bhutan?" },
+                { points: 1000, flagCode: "np", clue: "This is the ONLY national flag in the world that is not rectangular or square — it consists of two stacked triangles, representing the Himalaya mountains and the two main religions of the country.", answer: "What is Nepal?" }
+            ]
+        }
+    };
+
+    const TEAM_COLORS = ['#e74c3c', '#3498db', '#2ecc71', '#f39c12'];
+    const TEAM_DEFAULTS = ['Team 1', 'Team 2', 'Team 3', 'Team 4'];
+
+    // ═══════════════════════════════════════════
+    //  GAME STATE
+    // ═══════════════════════════════════════════
+    let state = {
+        numTeams: 3,
+        teams: [],
+        scores: [],
+        activeCategories: ['food', 'popculture', 'music', 'anime', 'geography', 'flags'],
+        usedTiles: new Set(),
+        totalTiles: 30,
+        currentQ: null
+    };
+
+    // ═══════════════════════════════════════════
+    //  SETUP
+    // ═══════════════════════════════════════════
+    function renderTeamInputs() {
+        const section = document.getElementById('team-names-section');
+        section.innerHTML = '';
+        for (let i = 0; i < state.numTeams; i++) {
+            const row = document.createElement('div');
+            row.className = 'team-name-row';
+            row.innerHTML = `
+                <div class="team-color-dot" style="background:${TEAM_COLORS[i]}"></div>
+                <input class="team-name-input" type="text" placeholder="${TEAM_DEFAULTS[i]}" data-idx="${i}" maxlength="20">
+            `;
+            section.appendChild(row);
+        }
+    }
+
+    document.querySelectorAll('.team-count-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.team-count-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            state.numTeams = parseInt(btn.dataset.count);
+            renderTeamInputs();
+        });
+    });
+
+    renderTeamInputs();
+
+    // ═══════════════════════════════════════════
+    //  START GAME
+    // ═══════════════════════════════════════════
+    document.getElementById('start-btn').addEventListener('click', () => {
+        // Gather team names
+        state.teams = [];
+        state.scores = [];
+        document.querySelectorAll('.team-name-input').forEach((input, i) => {
+            state.teams.push(input.value.trim() || TEAM_DEFAULTS[i]);
+            state.scores.push(0);
+        });
+
+        document.getElementById('setup-screen').style.display = 'none';
+        document.getElementById('game-screen').style.display = 'flex';
+        renderScoreboard();
+        renderBoard();
+    });
+
+    // ═══════════════════════════════════════════
+    //  SCOREBOARD
+    // ═══════════════════════════════════════════
+    function renderScoreboard() {
+        const sb = document.getElementById('scoreboard');
+        sb.innerHTML = '';
+        state.teams.forEach((name, i) => {
+            const card = document.createElement('div');
+            card.className = 'score-card';
+            card.id = `score-card-${i}`;
+            card.innerHTML = `
+                <div class="score-dot" style="background:${TEAM_COLORS[i]}"></div>
+                <div class="score-name">${name}</div>
+                <div class="score-value" id="score-val-${i}">${state.scores[i]}</div>
+            `;
+            sb.appendChild(card);
+        });
+    }
+
+    function updateScore(teamIdx, delta) {
+        state.scores[teamIdx] += delta;
+        const el = document.getElementById(`score-val-${teamIdx}`);
+        el.textContent = state.scores[teamIdx];
+        el.classList.remove('score-pop');
+        void el.offsetWidth;
+        el.classList.add('score-pop');
+    }
+
+    // ═══════════════════════════════════════════
+    //  BOARD
+    // ═══════════════════════════════════════════
+    function renderBoard() {
+        const board = document.getElementById('board');
+        board.innerHTML = '';
+
+        // Headers
+        state.activeCategories.forEach(catKey => {
+            const header = document.createElement('div');
+            header.className = 'cat-header';
+            header.textContent = CATEGORIES[catKey].name;
+            board.appendChild(header);
+        });
+
+        // Tiles (5 rows)
+        for (let row = 0; row < 5; row++) {
+            state.activeCategories.forEach((catKey, col) => {
+                const q = CATEGORIES[catKey].questions[row];
+                const tileId = `${catKey}-${row}`;
+                const tile = document.createElement('div');
+                tile.className = 'tile';
+                tile.id = `tile-${tileId}`;
+                tile.textContent = `$${q.points}`;
+                tile.dataset.cat = catKey;
+                tile.dataset.row = row;
+
+                if (state.usedTiles.has(tileId)) {
+                    tile.classList.add('used');
+                } else {
+                    tile.addEventListener('click', () => openQuestion(catKey, row));
+                }
+
+                board.appendChild(tile);
+            });
+        }
+    }
+
+    // ═══════════════════════════════════════════
+    //  QUESTION MODAL
+    // ═══════════════════════════════════════════
+    let deductedTeams = new Set();
+    let timerInterval = null;
+    let timeLeft = 30;
+    const TIMER_SECONDS = 30;
+
+    function startTimer() {
+        clearInterval(timerInterval);
+        timeLeft = TIMER_SECONDS;
+        const bar = document.getElementById('timer-bar');
+        const text = document.getElementById('timer-text');
+        const container = document.getElementById('timer-container');
+
+        bar.style.transition = 'none';
+        bar.style.width = '100%';
+        bar.classList.remove('urgent');
+        text.className = 'timer-text';
+        text.textContent = `${timeLeft}s`;
+        container.style.display = '';
+
+        void bar.offsetWidth;
+        bar.style.transition = 'width 1s linear';
+
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            text.textContent = `${timeLeft}s`;
+            bar.style.width = `${(timeLeft / TIMER_SECONDS) * 100}%`;
+
+            if (timeLeft <= 5) {
+                text.className = 'timer-text danger';
+                bar.classList.add('urgent');
+            } else if (timeLeft <= 10) {
+                text.className = 'timer-text warning';
+            }
+
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+                container.style.display = 'none';
+                text.textContent = "TIME'S UP!";
+                text.className = 'timer-text danger';
+                document.getElementById('modal-a').classList.add('show');
+                renderModalActions(true);
+            }
+        }, 1000);
+    }
+
+    function stopTimer() {
+        clearInterval(timerInterval);
+        timerInterval = null;
+    }
+
+    function openQuestion(catKey, row) {
+        const cat = CATEGORIES[catKey];
+        const q = cat.questions[row];
+        state.currentQ = { catKey, row, points: q.points };
+        deductedTeams.clear();
+
+        document.getElementById('modal-cat').textContent = cat.name;
+        document.getElementById('modal-pts').textContent = `$${q.points}`;
+
+        const flagEl = document.getElementById('modal-flag');
+        if (q.flagCode) {
+            flagEl.innerHTML = `<img src="https://flagcdn.com/w320/${q.flagCode}.png" alt="Flag">`;
+            flagEl.classList.add('show');
+        } else {
+            flagEl.innerHTML = '';
+            flagEl.classList.remove('show');
+        }
+
+        document.getElementById('modal-q').textContent = q.clue;
+
+        const ansEl = document.getElementById('modal-a');
+        ansEl.textContent = q.answer;
+        ansEl.classList.remove('show');
+
+        renderModalActions(false);
+        document.getElementById('modal-overlay').classList.add('open');
+        startTimer();
+    }
+
+    function renderModalActions(answerRevealed) {
+        const actions = document.getElementById('modal-actions');
+        actions.innerHTML = '';
+
+        if (!answerRevealed) {
+            const revealBtn = document.createElement('button');
+            revealBtn.className = 'btn btn-reveal';
+            revealBtn.textContent = 'Reveal Answer';
+            revealBtn.addEventListener('click', () => {
+                stopTimer();
+                document.getElementById('modal-a').classList.add('show');
+                document.getElementById('timer-container').style.display = 'none';
+                document.getElementById('timer-text').textContent = '';
+                renderModalActions(true);
+            });
+            actions.appendChild(revealBtn);
+        } else {
+            // Award section
+            const wrapper = document.createElement('div');
+            wrapper.className = 'buzzer-section';
+
+            const label = document.createElement('div');
+            label.className = 'buzzer-label';
+            label.textContent = 'Award points to:';
+            wrapper.appendChild(label);
+
+            const btnRow = document.createElement('div');
+            btnRow.className = 'team-award-btns';
+
+            state.teams.forEach((name, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'btn btn-team';
+                btn.style.borderColor = TEAM_COLORS[i];
+                btn.style.color = TEAM_COLORS[i];
+                btn.textContent = name;
+                btn.addEventListener('click', () => {
+                    updateScore(i, state.currentQ.points);
+                    closeAndMark();
+                });
+                btnRow.appendChild(btn);
+            });
+
+            wrapper.appendChild(btnRow);
+
+            // Deduct section
+            const deductDiv = document.createElement('div');
+            deductDiv.className = 'deduct-section';
+            const deductLabel = document.createElement('div');
+            deductLabel.className = 'deduct-label';
+            deductLabel.textContent = 'Wrong answer? Deduct from:';
+            deductDiv.appendChild(deductLabel);
+
+            const deductRow = document.createElement('div');
+            deductRow.className = 'team-award-btns';
+
+            state.teams.forEach((name, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'btn btn-wrong';
+                if (deductedTeams.has(i)) {
+                    btn.textContent = `\u2212 ${name} (used)`;
+                    btn.disabled = true;
+                    btn.style.opacity = '0.35';
+                    btn.style.cursor = 'default';
+                } else {
+                    btn.textContent = `\u2212 ${name}`;
+                    btn.addEventListener('click', () => {
+                        updateScore(i, -state.currentQ.points);
+                        deductedTeams.add(i);
+                        renderModalActions(true);
+                    });
+                }
+                deductRow.appendChild(btn);
+            });
+
+            deductDiv.appendChild(deductRow);
+            wrapper.appendChild(deductDiv);
+
+            // No one got it
+            const noneBtn = document.createElement('button');
+            noneBtn.className = 'btn btn-none';
+            noneBtn.textContent = 'No one got it';
+            noneBtn.style.marginTop = '1rem';
+            noneBtn.addEventListener('click', closeAndMark);
+
+            wrapper.appendChild(noneBtn);
+            actions.appendChild(wrapper);
+        }
+    }
+
+    function closeAndMark() {
+        stopTimer();
+        const { catKey, row } = state.currentQ;
+        state.usedTiles.add(`${catKey}-${row}`);
+        document.getElementById('modal-overlay').classList.remove('open');
+
+        const tile = document.getElementById(`tile-${catKey}-${row}`);
+        tile.classList.add('used');
+
+        // Check if game is over
+        if (state.usedTiles.size >= state.totalTiles) {
+            setTimeout(showFinalScreen, 600);
+        }
+
+        renderBoard();
+    }
+
+    // Close modal on overlay click (outside the card)
+    document.getElementById('modal-overlay').addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) {
+            stopTimer();
+            document.getElementById('modal-overlay').classList.remove('open');
+        }
+    });
+
+    // ═══════════════════════════════════════════
+    //  FINAL SCREEN
+    // ═══════════════════════════════════════════
+    function showFinalScreen() {
+        document.getElementById('game-screen').style.display = 'none';
+        document.getElementById('final-screen').style.display = 'flex';
+
+        const maxScore = Math.max(...state.scores);
+        const winners = state.teams.filter((_, i) => state.scores[i] === maxScore);
+
+        document.getElementById('final-winner').textContent =
+            winners.length > 1
+                ? `It's a tie! ${winners.join(' & ')}`
+                : `${winners[0]} wins!`;
+
+        // Sort teams by score
+        const sorted = state.teams
+            .map((name, i) => ({ name, score: state.scores[i], color: TEAM_COLORS[i] }))
+            .sort((a, b) => b.score - a.score);
+
+        const container = document.getElementById('final-scores');
+        container.innerHTML = '';
+
+        const rankLabels = ['1st', '2nd', '3rd', '4th'];
+        sorted.forEach((t, i) => {
+            const card = document.createElement('div');
+            card.className = 'final-score-card' + (t.score === maxScore ? ' winner' : '');
+            card.innerHTML = `
+                <div class="final-rank">${rankLabels[i]}</div>
+                <div class="final-team-name" style="color:${t.color}">${t.name}</div>
+                <div class="final-team-score">$${t.score}</div>
+            `;
+            container.appendChild(card);
+        });
+
+        launchConfetti();
+    }
+
+    // ═══════════════════════════════════════════
+    //  CONFETTI
+    // ═══════════════════════════════════════════
+    function launchConfetti() {
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const pieces = [];
+        const colors = ['#D4A843', '#e74c3c', '#3498db', '#2ecc71', '#f39c12', '#9b59b6', '#FF6B6B'];
+
+        for (let i = 0; i < 150; i++) {
+            pieces.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height - canvas.height,
+                w: Math.random() * 10 + 5,
+                h: Math.random() * 6 + 3,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                vy: Math.random() * 3 + 2,
+                vx: Math.random() * 2 - 1,
+                rot: Math.random() * 360,
+                vr: Math.random() * 6 - 3,
+                opacity: 1
+            });
+        }
+
+        let frame = 0;
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            pieces.forEach(p => {
+                p.y += p.vy;
+                p.x += p.vx;
+                p.rot += p.vr;
+                if (frame > 120) p.opacity = Math.max(0, p.opacity - 0.01);
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate((p.rot * Math.PI) / 180);
+                ctx.globalAlpha = p.opacity;
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                ctx.restore();
+            });
+            frame++;
+            if (frame < 300) requestAnimationFrame(animate);
+            else ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+        animate();
+    }
+
+    function confirmRestart() {
+        if (confirm('Restart the game? All scores will be reset.')) {
+            location.reload();
+        }
+    }
+
+    // Keyboard: Escape closes modal
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            document.getElementById('modal-overlay').classList.remove('open');
+        }
+    });
+    </script>
+</body>
+</html>
